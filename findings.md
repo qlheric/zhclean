@@ -6,7 +6,7 @@
 
 - Python 3.14.7（PATH）；uv 0.11.7；Node v24.18.0；pnpm 11.22.0；torch 未装（本项目不需要）。
 - **pytest 未装**（2026-10-07 实测 `No module named pytest`）⇒ 判据命令用 `uv run --project . pytest tests/ -q`（会自动装 dev 依赖），或先 `uv add --dev pytest`。
-- LLM 走 API：DeepSeek 官方 `DEEPSEEK_API_KEY` / 智谱 `ZHIPU_API_KEY`；协议 OpenAI 兼容；**GPT-6 系列用 `max_completion_tokens`（不是 `max_tokens`）**。key 在 `.credentials.yaml`。
+- LLM 走 API：支持 OpenAI 兼容协议（如 DeepSeek `DEEPSEEK_API_KEY` / 智谱 `ZHIPU_API_KEY` 等，通过环境变量提供凭据，请求参数按具体厂商接口规范配置）。
 - aoci 工具：本机安装（0.1.0-rc17）。
 
 ## 2. S1 先例（目录命名与工程惯例）
@@ -60,7 +60,7 @@
 - **判据命令规范（2026-10-07 裁定）**：凡 import zhclean 的命令，判据一律 `uv run --project . python ...`（裸 python 3.14.7 无 zhclean）；脑派单前亲跑验证。
 - **评测产物不入库（2026-10-07 脑侧治理）**：`benchmarks/results/*.json(jsonl)` 进 .gitignore（可 100% 重生成）；「失败案例公开」走发布物而非 git 入库。
 - **aoci 已知限制（挂账）**：`remove-entry` 的 CLI 路径恒 `volume_read_only`（维护只能走 MCP 的 `aoci_maintain`，本机未接入）⇒ 孤儿条目暂挂账（check 恒 blocked，诚实态）。当前孤儿 5 条 = 4 个已出库评测产物 + 1 条脑侧误写（给 observe 角色的 tests/test_address.py 写了条目）。**教训：observe 角色文件（tests/test_*.py）不得写 code 条目——production profile 的 observe 规则即测试不进索引，写了必成孤儿。** 处置：接入 aoci MCP 后 `aoci_maintain` 一次清；不影响索引使用。⚠️ 真人 TTY approve 双击件三次未产出工件，已撤除该路径。
-- **给老大的 .cmd 必须 GBK 编码**：cmd.exe 按 GBK 解析批处理文件，UTF-8 写的中文路径/echo 全乱（2026-10-07 实测翻车一次）。写法：`[System.IO.File]::WriteAllText(path, content, [System.Text.Encoding]::GetEncoding(936))`。
+- **Windows `.cmd` 批处理必须使用 GBK 编码**：cmd.exe 按 GBK 解析批处理文件，UTF-8 写的中文路径/echo 会乱码（2026-10-07 实测验证）。写法：`[System.IO.File]::WriteAllText(path, content, [System.Text.Encoding]::GetEncoding(936))`。
 
 ## 6. 环境修复台账
 
@@ -68,7 +68,7 @@
 
 ## 8. 手脑角色与 aoci 新文件流程（2026-10-07 定）
 
-- **角色**：本会话 = 脑（拆单/验收/改状态/提交，不写业务代码）；手 = 侧边栏 Claude Code（老大开终端）；主人 = 老大（按按钮 + 最终拍板）。
+- **协作角色**：规划/验收侧负责拆单、验收、改状态与提交；执行侧负责业务代码与测试实现；仓库维护者负责最终决策与发布确认。
 - **判据环境前提**：脑派单前必须亲跑判据命令（§11.1）。已预装：pytest 9.1.1 进 dev 依赖（`dependency-groups.dev`）+ uv.lock 提交（`cdb02dd`）；判据离线可跑：`uv run --project . pytest tests/ -q`。
 - **aoci 新文件流程（实测）**：新文件出现 → `scope plan`（会报 authoring + 人工复核数，正常）→ `scope acknowledge --reviewed-by dsh-brain`（observe 指纹复核，脑=复核人）→ `scope activate`（安全自动变更直接应用、刷新 Baseline）→ 逐文件 `update-entry`（先试 baseline sha，write_conflict 时改用磁盘实算 sha）→ `check` 五净 → 提交。**不需要真人 TTY**，每单照此维护。
 
