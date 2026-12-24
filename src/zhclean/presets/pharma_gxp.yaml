@@ -1,0 +1,54 @@
+# zhclean v2.0 内置预设：pharma_gxp（药企 GMP / GCP / GLP 严监管数据治理）
+name: pharma_gxp
+description: 药企 GxP 严监管预设：strict_compliance=true，自动修改阈值锁定 >=0.95，严监管字段强制 flag_only 绝不篡改，内置批记录/临床跨列逻辑核验
+strict_compliance: true
+auto_fix_threshold: 0.95
+protected_fields:
+  - batch_no
+  - dosage
+  - sop_version
+  - subject_id
+  - idcard
+  - date
+fields:
+  batch_no:
+    action: flag_only
+    required: true
+  dosage:
+    action: flag_only
+    required: true
+  sop_version:
+    action: flag_only
+    required: true
+  subject_id:
+    action: flag_only
+    required: true
+  idcard:
+    action: flag_only
+  date:
+    action: flag_only
+cross_column_rules:
+  date_order:
+    - name: 生产日期不得晚于失效日期
+      earlier: manufacture_date
+      later: expiry_date
+      allow_equal: true
+    - name: 入组日期不得晚于给药日期
+      earlier: enrollment_date
+      later: dosing_date
+      allow_equal: true
+    - name: 给药日期不得晚于随访日期
+      earlier: dosing_date
+      later: followup_date
+      allow_equal: true
+  primary_key_consistency:
+    - name: 同受试者编号关键身份字段不得冲突
+      key: subject_id
+      consistent_fields:
+        - person
+        - idcard
+    - name: 同生产批号引用 SOP 版本不得冲突
+      key: batch_no
+      consistent_fields:
+        - sop_version
+enable_heuristic_crosscheck: true

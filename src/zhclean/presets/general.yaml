@@ -1,0 +1,23 @@
+# zhclean v2.0 内置预设：general（通用中文业务数据治理）
+name: general
+description: 通用中文业务数据治理预设：无损结构清洗（>=0.90）可自动修正，推断修复标黄待审，严监管扩展字段默认 flag_only
+strict_compliance: false
+auto_fix_threshold: 0.90
+protected_fields:
+  - batch_no
+  - dosage
+  - sop_version
+  - subject_id
+fields:
+  batch_no:
+    action: flag_only
+  dosage:
+    action: flag_only
+  sop_version:
+    action: flag_only
+  subject_id:
+    action: flag_only
+cross_column_rules:
+  date_order: []
+  primary_key_consistency: []
+enable_heuristic_crosscheck: true

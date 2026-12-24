@@ -1,0 +1,43 @@
+# zhclean v2.0 内置预设：finance（金融/财税严监管数据治理）
+name: finance
+description: 金融严监管预设：strict_compliance=true，自动修改阈值锁定 >=0.95，金额/身份证与严监管字段强制 flag_only，内置账户/交易跨列逻辑核验
+strict_compliance: true
+auto_fix_threshold: 0.95
+protected_fields:
+  - batch_no
+  - dosage
+  - sop_version
+  - subject_id
+  - amount
+  - idcard
+fields:
+  batch_no:
+    action: flag_only
+  dosage:
+    action: flag_only
+  sop_version:
+    action: flag_only
+  subject_id:
+    action: flag_only
+  amount:
+    action: flag_only
+    required: true
+  idcard:
+    action: flag_only
+    required: true
+cross_column_rules:
+  date_order:
+    - name: 开户日期不得晚于交易日期
+      earlier: open_date
+      later: trade_date
+      allow_equal: true
+    - name: 合同起始日不得晚于到期日
+      earlier: start_date
+      later: end_date
+      allow_equal: true
+  primary_key_consistency:
+    - name: 同身份证号对应姓名不得冲突
+      key: idcard
+      consistent_fields:
+        - person
+enable_heuristic_crosscheck: true

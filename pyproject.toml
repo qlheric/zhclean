@@ -1,11 +1,17 @@
 [project]
 name = "zhclean"
-version = "0.1.0"
-description = "中文脏数据净化器 —— 给你的 agent 一个中文脏数据清洗基础设施（规范化 + 去重 + 清洗报告）"
+version = "2.0.0"
+description = "中文脏数据净化器 —— 企业级严监管数据治理基础设施（零字典画像 + 三层规则 + 跨列检查 + 离线审计报告 + 可回滚 + MCP）"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "rapidfuzz>=3.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+xlsx = [
+    "openpyxl>=3.1",
 ]
 
 [project.scripts]
@@ -17,7 +23,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-packages = ["zhclean", "zhclean.tools", "zhclean.rules"]
+packages = ["zhclean", "zhclean.tools", "zhclean.rules", "zhclean.governance", "zhclean.presets"]
+
+[tool.setuptools.package-data]
+"zhclean.presets" = ["*.yaml"]
 
 [[tool.uv.index]]
 url = "https://mirrors.aliyun.com/pypi/simple/"

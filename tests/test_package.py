@@ -10,4 +10,4 @@ import zhclean
 
 
 def test_package_imports():
-    assert zhclean.__version__ == "0.1.0"
+    assert zhclean.__version__ == "2.0.0"

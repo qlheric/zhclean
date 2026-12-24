@@ -1,13 +1,13 @@
-# zhclean 发布物料（v0.1.0）
+# zhclean 发布物料（v2.0.0）
 
-生成：2026-10-09 ｜ 来源：脑（DSH）按 M1/M2 定版数字整理 ｜ 用途：GitHub 发布时直接粘贴
+更新：2026-12-25 ｜ 用途：GitHub About 与仓库介绍同步
 
 ## 1. 仓库 About 设置
 
 - **Description**（GitHub About 字段，≤350 字符）：
-  `中文脏数据净化器 —— 人名/地址/电话/公司名/金额/日期/身份证/邮箱八类字段，一键规范化 + 去重 + 清洗报告（CLI，规则为主 + LLM 兜底，宁可漏改绝不改坏）`
-- **Topics**（逗号分隔，GitHub 里逐个添加）：
-  `chinese, data-cleaning, data-quality, deduplication, nlp, agent-tools, cli, python`
+  `中文脏数据净化器 v2.0 —— 企业级严监管数据治理基础设施：零字典自动画像（8基础+4严监管字段）、三层规则与 strict_compliance >=0.95 硬守卫、跨列核验、单文件零外链离线审计报告、SHA-256 防篡改回滚与标准 stdio MCP Server`
+- **Topics**（逗号分隔）：
+  `chinese, data-cleaning, data-quality, data-governance, deduplication, compliance, gxp, audit, mcp, nlp, agent-tools, cli, python`
 - **Website**：留空（README 即主页）
 
 ## 2. qlheric 主页 README 新增段（粘贴到项目列表末尾）
