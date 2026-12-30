@@ -137,6 +137,12 @@ def normalize_email(value: str) -> tuple[str, float]:
     ws_hit = ws_stripped != out
     out = ws_stripped
     if (label_hit or noise_hit or ws_hit) and _is_email(out):
+        # 形态闸门弱（见模块头）：结构清洗后仍可能带位置可判定的形近错字
+        # （如「Email:um7dy@h0tmail.com」）。先试形近还原，命中则按推断档
+        # 返回，不能以 0.9 结构档把未修复的值提前放行。
+        fixed, forced_hit = _repair_forced(out)
+        if forced_hit and _is_email(fixed):
+            return fixed, CONF_INFER
         return out, CONF_STRUCTURAL
 
     # 第 2 层：形近还原（推断，仅限位置可判定的字符）。改完仍要过闸门。

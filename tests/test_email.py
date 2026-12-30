@@ -76,6 +76,21 @@ def test_confusable_repaired_both_directions(dirty, expected):
     assert zhclean.normalize(dirty, "email") == expected
 
 
+# ---------- 回归：结构噪声与形近错字叠加时不能提前放行未修复值 ----------
+
+@pytest.mark.parametrize("dirty,expected", [
+    ("Email:um7dy@h0tmail.com", CLEAN2),        # 标签 + 域名主体形近
+    (" um7dy@h0tmail.com ", CLEAN2),            # 空白 + 域名主体形近
+    ("邮箱：a232zxb3s@139.c0m", CLEAN),          # 标签 + TLD 形近
+    ("Email:1abc123@139.com", "labc123@139.com"),  # 标签 + user 首位形近
+    ("um7dy@h0tmail.com。", CLEAN2),             # 尾随标点 noise + 域名主体形近
+])
+def test_structural_noise_plus_typo_still_repaired(dirty, expected):
+    value, conf = zhclean.normalize_with_confidence(dirty, "email")
+    assert value == expected
+    assert conf == pytest.approx(0.7)  # 含推断修复，不能报 0.9 结构档
+
+
 def test_repair_confidence_is_infer_band():
     value, conf = zhclean.normalize_with_confidence("um7dy@h0tmail.com", "email")
     assert value == CLEAN2 and 0.0 < conf < 0.9
